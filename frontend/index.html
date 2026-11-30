@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorting Visualizer</title>
+  <meta name="description" content="Bubble sort, quick sort, and merge sort running on the same numbers at the same time.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='6' rx='.5' fill='%2312a594'/%3E%3Crect x='6.5' y='5' width='3' height='10' rx='.5' fill='%23b97c00'/%3E%3Crect x='12' y='1' width='3' height='14' rx='.5' fill='%23e5484d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L7.2 3.5A.8.8 0 0 0 6 4.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><rect x="5" y="4" width="3.4" height="12" rx=".8" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx=".8" fill="currentColor"/></symbol>
+    <symbol id="i-step" viewBox="0 0 20 20"><path d="M4.5 5.2v9.6a.7.7 0 0 0 1.1.6l7.2-4.8a.7.7 0 0 0 0-1.2L5.6 4.6a.7.7 0 0 0-1.1.6Z" fill="currentColor"/><rect x="13.8" y="4.5" width="2.2" height="11" rx=".6" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20"><path d="M15.5 5.2v9.6a.7.7 0 0 1-1.1.6L7.2 10.6a.7.7 0 0 1 0-1.2l7.2-4.8a.7.7 0 0 1 1.1.6Z" fill="currentColor"/><rect x="4" y="4.5" width="2.2" height="11" rx=".6" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5.6 2.8v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <h1>Sorting visualizer</h1>
+    <p>Bubble, quick, and merge sort on your numbers. Each tick, every algorithm performs exactly one operation, so the one that finishes first did the least work.</p>
+  </header>
+
+  <section class="input-panel" aria-label="Numbers to sort">
+    <form id="sort-form" class="numbers-row" novalidate>
+      <label for="numbers" class="field-label">Your numbers</label>
+      <div class="numbers-field">
+        <input id="numbers" name="numbers" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+               value="38 27 43 3 9 82 10 15 61 54 22 70 5 33 47 18"
+               aria-describedby="numbers-hint numbers-error">
+        <button type="submit" class="btn btn-primary" id="sort-btn">Sort these</button>
+      </div>
+      <p id="numbers-hint" class="hint">Separate with spaces or commas. Decimals and negatives are fine, up to <span id="max-n">200</span> numbers.</p>
+      <p id="numbers-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div class="presets" role="group" aria-label="Generate numbers">
+      <span class="field-label">Or generate</span>
+      <div class="preset-buttons">
+        <label class="count-field">
+          <span>Count</span>
+          <input id="count" type="number" min="2" max="200" value="30" inputmode="numeric">
+        </label>
+        <button type="button" class="btn btn-quiet" data-preset="random">Random</button>
+        <button type="button" class="btn btn-quiet" data-preset="nearly">Nearly sorted</button>
+        <button type="button" class="btn btn-quiet" data-preset="reversed">Reversed</button>
+        <button type="button" class="btn btn-quiet" data-preset="few">Few unique</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="transport" aria-label="Playback">
+    <div class="transport-buttons">
+      <button type="button" class="btn btn-icon" id="reset-btn" aria-label="Back to start" title="Back to start (R)"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+      <button type="button" class="btn btn-icon" id="back-btn" aria-label="Step back one operation" title="Step back (←)"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+      <button type="button" class="btn btn-play" id="play-btn" aria-label="Play" title="Play / pause (Space)"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+      <button type="button" class="btn btn-icon" id="step-btn" aria-label="Step forward one operation" title="Step forward (→)"><svg aria-hidden="true"><use href="#i-step"/></svg></button>
+    </div>
+
+    <label class="speed">
+      <span class="field-label">Speed</span>
+      <input id="speed" type="range" min="0" max="1000" value="400">
+      <output id="speed-out" for="speed">20 ops/s</output>
+    </label>
+
+    <div class="timeline">
+      <input id="scrubber" type="range" min="0" max="0" value="0" aria-label="Operation number">
+      <output id="tick-out" for="scrubber">Operation 0 of 0</output>
+    </div>
+  </section>
+
+  <ul class="legend" aria-label="Color key">
+    <li><i class="sw sw-compare"></i>Comparing</li>
+    <li><i class="sw sw-swap"></i>Swapping or writing</li>
+    <li><i class="sw sw-pivot"></i>Pivot</li>
+    <li><i class="sw sw-sorted"></i>In final position</li>
+    <li><i class="sw sw-dim"></i>Outside the part being worked on</li>
+  </ul>
+
+  <main id="lanes" class="lanes"></main>
+
+  <section class="result" aria-label="Sorted result">
+    <h2>Sorted by the Python back end</h2>
+    <p id="result-text" class="result-text is-empty">Nothing sorted yet.</p>
+  </section>
+
+  <template id="lane-template">
+    <article class="lane">
+      <div class="lane-meta">
+        <h2 class="lane-name"></h2>
+        <p class="lane-how"></p>
+        <p class="lane-big-o"></p>
+        <dl class="lane-stats">
+          <div><dt>Comparisons</dt><dd data-stat="comparisons">0</dd></div>
+          <div><dt>Array writes</dt><dd data-stat="writes">0</dd></div>
+        </dl>
+      </div>
+      <div class="lane-chart">
+        <canvas role="img"></canvas>
+        <div class="lane-progress">
+          <div class="track"><div class="fill"></div></div>
+          <span class="lane-status" data-state="ready">Ready</span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

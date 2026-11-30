@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sorting-visualizer",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "backend/server.py",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "portfolio"
+      ],
+      "port": 8080
+    }
+  ]
+}
